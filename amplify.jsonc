@@ -1,0 +1,29 @@
+{
+  "name": "shiftwright",
+  "env": {
+    // Production gets its own sign-in block so it does not trust localhost.
+    "production": {
+      "backend": {
+        "auth": {
+          "appName": "Shiftwright",
+          "emailAndPassword": { "enabled": true }
+        }
+      }
+    },
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Shiftwright",
+      "emailAndPassword": { "enabled": true },
+      // The local `next dev` server, for developing against the cloud preview backend
+      // (no Docker here, so no local stack). Kept off production by env.production above.
+      "trustedOrigins": ["http://localhost:3000"]
+    }
+  }
+}

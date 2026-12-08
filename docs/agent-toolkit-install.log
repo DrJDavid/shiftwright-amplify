@@ -1,0 +1,92 @@
+
+Detecting installed AI coding agents...
+  ✓ Claude Code — ~/.claude/skills
+  ✗ Cline — ~/.cline/skills (not found)
+  ✓ Codex — ~/.agents/skills/
+  ✓ Cursor — ~/.cursor/skills
+  ✗ Devin — ~/.agents/skills (not found)
+  ✓ Gemini CLI — ~/.agents/skills/
+  ✓ Kiro — ~/.kiro/skills
+  ✓ OpenClaw — ~/.openclaw/skills
+  ✓ OpenCode — ~/.agents/skills/
+  ✗ Pi — ~/.pi/agent/skills (not found)
+  ✗ Windsurf — ~/.agents/skills (not found)
+
+Fetching default AWS skills...
+  Found: amazon-bedrock, aws-ai-ml, aws-amplify, aws-app-monetization, aws-auth, aws-billing-and-cost-management, aws-cdk, aws-cdk-blocks, aws-cloudformation, aws-compute, aws-containers, aws-database, aws-deployment, aws-iam, aws-investigation, aws-messaging-and-streaming, aws-networking, aws-observability, aws-sdk-js-v3-usage, aws-sdk-python-usage, aws-sdk-swift-usage, aws-security, aws-serverless, aws-storage, aws-well-architected-review, launch-with-aws, ocr-document-processing-skill, signing-in-to-aws
+
+Installing 28 default AWS skills...
+  [1/28] amazon-bedrock
+  [2/28] aws-ai-ml
+  [3/28] aws-amplify
+  [4/28] aws-app-monetization
+  [5/28] aws-auth
+  [6/28] aws-billing-and-cost-management
+  [7/28] aws-cdk
+  [8/28] aws-cdk-blocks
+  [9/28] aws-cloudformation
+  [10/28] aws-compute
+  [11/28] aws-containers
+  [12/28] aws-database
+  [13/28] aws-deployment
+  [14/28] aws-iam
+  [15/28] aws-investigation
+  [16/28] aws-messaging-and-streaming
+  [17/28] aws-networking
+  [18/28] aws-observability
+  [19/28] aws-sdk-js-v3-usage
+  [20/28] aws-sdk-python-usage
+  [21/28] aws-sdk-swift-usage
+  [22/28] aws-security
+  [23/28] aws-serverless
+  [24/28] aws-storage
+  [25/28] aws-well-architected-review
+  [26/28] launch-with-aws
+  [27/28] ocr-document-processing-skill
+  [28/28] signing-in-to-aws
+
+Skills installed to:
+  Claude Code — ~/.claude/skills
+  Codex — ~/.agents/skills/
+  Cursor — ~/.cursor/skills
+  Kiro — ~/.kiro/skills
+  OpenClaw — ~/.openclaw/skills
+
+AWS MCP server configured for:
+  ✓ Claude Code — ~/.claude.json: updated (us-east-1)
+Added global MCP server 'aws-mcp'.
+  ✓ Codex — codex: updated (us-east-1)
+  ✓ Cursor — ~/.cursor/mcp.json: updated (us-east-1)
+  ✓ Gemini CLI — ~/.gemini/settings.json: updated (us-east-1)
+  ✓ Kiro — ~/.kiro/settings/mcp.json: updated (us-east-1)
+  ✓ OpenCode — ~/.config/opencode/opencode.json: updated (us-east-1)
+
+MCP setup not available for the following agents. See https://docs.aws.amazon.com/agent-toolkit/latest/userguide/getting-started-aws-mcp-server.html for manual setup instructions.
+  ✗ OpenClaw (no automated setup)
+
+Automatic skill updates enabled.
+
+Automatic update hooks:
+  ✓ Claude Code — ~/.claude/settings.json: hook installed
+  ✓ Codex — ~/.codex/hooks.json: hook installed
+    Open Codex and run /hooks to trust the hook. It does not run until you do.
+  ✓ Cursor — ~/.cursor/hooks.json: hook installed
+  ✓ Gemini CLI — ~/.gemini/settings.json: hook installed
+  ✓ Kiro — ~/.kiro/hooks/aws-agent-toolkit.json: hook installed
+    Used by Kiro IDE 1.0.182 or later and kiro-cli --v3.
+  ✗ Kiro — kiro-cli 2.x only runs hooks from agent configs and no default agent is set.
+    Add this hook to ~/.kiro/agents/<agent>.json:
+    {
+      "hooks": {
+        "agentSpawn": [
+          {
+            "command": "aws agent-toolkit update-skill --hook --agent kiro --no-cli-auto-prompt || true",
+            "timeout_ms": 60000
+          }
+        ]
+      }
+    }
+  ✗ OpenClaw (automatic updates not supported yet)
+  ✗ OpenCode (automatic updates not supported yet)
+
+You can discover additional skills with 'aws agent-toolkit search-skills --search-query <text>'

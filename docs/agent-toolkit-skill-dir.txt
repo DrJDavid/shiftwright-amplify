@@ -1,0 +1,6 @@
+total 32
+drwxr-xr-x@   5 davidjohnson  staff    160 Dec  8 13:37 .
+drwxr-xr-x@  34 davidjohnson  staff   1088 Dec  8 13:37 ..
+-rw-r--r--@   1 davidjohnson  staff     18 Dec  8 13:37 .aws-skill-metadata
+-rw-r--r--@   1 davidjohnson  staff  11652 Dec  8 13:37 SKILL.md
+drwxr-xr-x@ 100 davidjohnson  staff   3200 Dec  8 13:37 references
