@@ -5,7 +5,7 @@ or {"ok": False, "op": ..., "error": "plain sentence"}. Nothing in here touches 
 the web app owns the store, sends its whole config, and decides what to save.
 
 Ops:
-    solve     {config, time_limit_s?, max_s?, previous?} -> {schedule, validation}
+    solve     {config, time_limit_s?, max_s?, plateau_s?, previous?} -> {schedule, validation}
               time_limit_s null (the default) = run until the week stops improving, within max_s
               (default SOLVE_MAX_S); a number = a fixed budget.
     validate  {config, schedule}                  -> validation
@@ -44,7 +44,11 @@ from .rules import usable  # noqa: E402
 # hasn't turned up for a while; this cap only bites while it is still improving. A store leader would
 # rather wait a few minutes than get a worse week. A job may ask for more with max_s, up to what the
 # Lambda has left (15 min timeout).
-SOLVE_MAX_S = 300.0
+SOLVE_MAX_S = 600.0
+# How long the day-by-day search keeps trying after its last better week before it calls the week done.
+PLATEAU_S = 60.0
+# Measured on the Austin demo store (Lambda, 3008 MB): patience 8 s stopped at ~50 s with an engine score of
+# ~43,000; patience 60 s reached 39,774 (-8%) by 5 min and 37,876 (-12%, 9 fewer gaps) by 10 min.
 FIX_LIMIT_S = 8.0
 
 
@@ -74,7 +78,8 @@ def _solve(job: dict, max_s: float) -> dict:
     limit = job.get("time_limit_s")
     max_s = min(float(job.get("max_s") or SOLVE_MAX_S), max_s)
     if limit is None:
-        sched = solve_week(cfg, time_limit_s=None, previous=previous, max_s=max_s)
+        patience = min(max(float(job.get("plateau_s") or PLATEAU_S), 2.0), 120.0)
+        sched = solve_week(cfg, time_limit_s=None, previous=previous, plateau_s=patience, max_s=max_s)
     else:
         sched = solve_week(cfg, time_limit_s=min(float(limit), max_s), previous=previous)
     if notes:

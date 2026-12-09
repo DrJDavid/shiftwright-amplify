@@ -37,7 +37,7 @@ export class SolverStack extends Stack {
       handler: "shiftwright_solver.handler.lambda_handler",
       // CP-SAT uses every core it gets; Lambda gives ~2 vCPUs at 3008 MB.
       memorySize: 3008,
-      // Lambda's maximum. A build runs until the week stops improving, 5 min by default
+      // Lambda's maximum. A build runs until the week stops improving, 10 min by default
       // (solver/src/shiftwright_solver/jobs.py SOLVE_MAX_S); a job may ask for more, and the
       // handler passes the engine what's left minus 15 s. Billing is for time used, not this limit.
       timeout: Duration.minutes(15),

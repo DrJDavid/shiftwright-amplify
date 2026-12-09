@@ -112,7 +112,7 @@ export function BuildWeek({ storeId }: { storeId: string }) {
         </button>
         {building && (
           <p className="text-sm text-zinc-500" aria-live="polite">
-            Building for {clock(elapsed)}. The engine keeps going while it finds a better week, up to about five minutes.
+            Building for {clock(elapsed)}. The engine keeps going while it finds a better week, up to about ten minutes. You can leave this open and come back.
           </p>
         )}
       </div>
