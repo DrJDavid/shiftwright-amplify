@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { backend } from "@/lib/backend";
+import { BuildWeek } from "./build-week";
 
 type User = { id: string; email: string; name?: string };
 type Store = { id: string; name: string; created_at: string };
@@ -121,6 +122,15 @@ function Stores({ user, onSignOut }: { user: User; onSignOut: () => void }) {
     setVersion((v) => v + 1);
   }
 
+  // A complete sample store (staff, hours, demand, rules) to try a build with.
+  async function addDemo() {
+    setError(null);
+    const demo = (await import("@/data/demo-store.json")).default;
+    const { error } = await backend().from("stores").insert({ name: demo.store.name, config: demo });
+    if (error) { setError(say(error, "Couldn't add the demo store. Try again.")); return; }
+    setVersion((v) => v + 1);
+  }
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -132,13 +142,21 @@ function Stores({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       {stores === null && !error && <p className="text-zinc-500">Loading…</p>}
       {stores?.length === 0 && <p className="text-zinc-500">No stores yet. Add the one you run.</p>}
       <ul className="flex flex-col gap-2">
-        {stores?.map((s) => <li key={s.id} className="rounded border px-3 py-2">{s.name}</li>)}
+        {stores?.map((s) => (
+          <li key={s.id} className="rounded border px-3 py-2">
+            <p>{s.name}</p>
+            <BuildWeek storeId={s.id} />
+          </li>
+        ))}
       </ul>
       <form onSubmit={add} className="flex gap-2">
         <input name="name" required maxLength={120} placeholder="Store name, e.g. Store #0417 Austin"
           className="flex-1 rounded border px-3 py-2" />
         <button className="rounded bg-zinc-900 px-3 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">Add</button>
       </form>
+      <button type="button" onClick={addDemo} className="self-start text-sm text-zinc-600 underline">
+        Add the demo store (Austin, TX)
+      </button>
     </section>
   );
 }
