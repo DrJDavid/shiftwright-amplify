@@ -1,0 +1,22 @@
+{
+  "name": "shiftwright-infra",
+  "private": true,
+  "description": "The solver Lambda and its job bucket (AWS CDK). Deployed separately from the Amplify app.",
+  "scripts": {
+    "bundle": "../solver/scripts/build_lambda.sh",
+    "synth": "npm run bundle && cdk synth",
+    "diff": "npm run bundle && cdk diff",
+    "deploy": "npm run bundle && cdk deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.278.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "aws-cdk": "2.1149.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}
