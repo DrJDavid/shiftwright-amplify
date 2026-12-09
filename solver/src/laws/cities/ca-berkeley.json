@@ -1,0 +1,104 @@
+{
+  "jurisdiction": {
+    "state": "CA",
+    "city": "berkeley"
+  },
+  "level": "city",
+  "notes": [
+    "Right to rest: may decline hours <11 h after the previous shift; 1.5x for each such hour worked.",
+    "Predictability pay (FAQ Q12-14): with <14 days but >=24 h notice, 1 h for any change; with <24 h notice, 1 h for adding a shift, adding hours or moving a shift, and min(4, hours cut) for cuts/cancellations (15 min cut = 0.25 h). Paid at the regular rate (29 U.S.C. 207(e)). Grace: 10 min before/after a shift (up to 30 min after to finish serving a customer).",
+    "Exemptions (FAQ Q15-16): employee-initiated changes only \u2014 shift swaps, coverage arrangements between employees, employee requests to leave early or take sick/vacation days. The FAQ lists no exemption for employer-requested hours the employee voluntarily accepts (voluntary_additional_hours_exempt=false).",
+    "Coverage (FAQ Q6): employers with 10+ employees in Berkeley primarily in retail (and other listed industries) with 56+ employees globally; restaurants, retail/restaurant franchisees and nonprofits need 100+ globally. Covers employees working 2+ hours/week in Berkeley; ordinance operational Jan. 12, 2024. Extra key min_local_employees.",
+    "Offers of additional hours to existing part-time employees must be made and accepted in writing, with 24 h to respond (FAQ Q20).",
+    "applies_to='both': retail and restaurants are covered, but restaurants need 100+ employees globally (retail 56+); the rule's threshold is the retail one.",
+    "min_rest_between_shifts: the FAQ measures 11 h from 'the end of the previous shift' with no same-day exclusion, so excludes_same_day_split is not set (applies between every pair of shifts)."
+  ],
+  "rules": [
+    {
+      "id": "CA.berkeley.predictive_scheduling.1",
+      "jurisdiction": {
+        "state": "CA",
+        "city": "berkeley"
+      },
+      "level": "city",
+      "type": "predictive_scheduling",
+      "params": {
+        "notice_days": 14,
+        "applies_to": "both",
+        "applies_if_employees_over": 55,
+        "employee_count_scope": "global",
+        "min_local_employees": 10,
+        "premium_basis": "regular_rate",
+        "change_premium_hours": 1,
+        "change_premium_hours_under_24h": 1,
+        "moved_premium_hours": 1,
+        "reduced_premium_hours": 1,
+        "reduced_hours_fraction": 1.0,
+        "reduced_premium_hours_cap": 4,
+        "reduced_fraction_notice_hours": 24,
+        "grace_minutes": 10,
+        "voluntary_additional_hours_exempt": false,
+        "consent_must_be_written": false,
+        "coworker_coverage_exempt": true,
+        "exemption_requires_group_message": false,
+        "exemption_note": "Only employee-initiated changes are exempt: \"Employee-initiated changes like shift swaps or coverage arrangements do not require the employer to pay predictability pay.\" An employer-requested call-in owes 1 hour even if accepted.",
+        "food_applies_if_employees_over": 99,
+        "exemption_applies_to": []
+      },
+      "summary": "Berkeley (10+ local and 56+ global employees in retail): inside 14 days, 1 hour at the regular rate for any change with 24 h+ notice and for added/moved shifts with less; cuts/cancellations with <24 h notice pay the hours cut, up to 4.",
+      "citation": {
+        "url": "https://berkeleyca.gov/sites/default/files/documents/Fair%20Workweek%20FAQ_Rev.08.23.24.pdf",
+        "title": "City of Berkeley \u2014 Fair Workweek FAQ (rev. 08/23/24), Predictability Pay Q12-17",
+        "excerpt": "If the employer cancels an employee's shift or reduces the hours in a shift with less than 24 hours' notice, the employer owes the employee 4 hours of predictability pay or the number of hours reduced",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "CA.berkeley.min_rest_between_shifts.1",
+      "jurisdiction": {
+        "state": "CA",
+        "city": "berkeley"
+      },
+      "level": "city",
+      "type": "min_rest_between_shifts",
+      "params": {
+        "minutes": 660,
+        "premium_multiplier": 1.5,
+        "waivable": false
+      },
+      "summary": "Hours worked less than 11 hours after the previous shift are paid at 1.5x, and the employee may decline them.",
+      "citation": {
+        "url": "https://berkeleyca.gov/sites/default/files/documents/Fair%20Workweek%20FAQ_Rev.08.23.24.pdf",
+        "title": "City of Berkeley \u2014 Fair Workweek FAQ (Rev. 08.23.24)",
+        "excerpt": "For every hour worked less than 11 hours after the end of the previous shift, an employee should be paid time and a half.",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "CA.berkeley.minimum_wage.1",
+      "jurisdiction": {
+        "state": "CA",
+        "city": "berkeley"
+      },
+      "level": "city",
+      "type": "minimum_wage",
+      "params": {
+        "dollars_per_hour": 19.61,
+        "effective": "2026-07-01"
+      },
+      "summary": "Berkeley's minimum wage is $19.61 an hour from July 1, 2026.",
+      "citation": {
+        "url": "https://berkeleyca.gov/doing-business/operating-berkeley/workforce-standards-and-enforcement",
+        "title": "City of Berkeley \u2014 Workforce Standards and Enforcement",
+        "excerpt": "$19.61/hour: Effective July 1, 2026",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    }
+  ]
+}

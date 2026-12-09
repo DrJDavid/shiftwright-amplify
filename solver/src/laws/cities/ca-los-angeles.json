@@ -1,0 +1,114 @@
+{
+  "jurisdiction": {
+    "state": "CA",
+    "city": "los angeles"
+  },
+  "level": "city",
+  "notes": [
+    "Fair Work Week Ordinance (LAMC Ch. XVIII Art. 5) covers retail businesses (NAICS) with 300+ employees globally; employees who work 2+ hours a week in the City of Los Angeles. Effective April 1, 2023.",
+    "Clopening (<10 h between shifts spanning two workdays) requires written consent and 1.5x pay for the second shift (extra key premium_applies_to='shift').",
+    "Predictability pay (wagesla.lacity.gov FWW page; Rules Reg. 5): increase in hours over 15 min = 1 h at regular rate; change to the date, time, or location = 1 h for EACH change (moving a shift to another day and start time = 2 h, moved_premium_per_attribute); reduction of 15+ min or unfulfilled on-call = 1/2 x hours not worked at regular rate.",
+    "Consent does not waive pay: 'Predictability Pay is required when the change is initiated by the Employer, even if the Employee consents to that change In Writing' (Reg. 5). Exemptions (Reg. 5.1): employee-initiated change; employee accepts an employer-initiated change due to another scheduled employee's absence (must be told it is voluntary, may decline, and no predictability pay); accepted offers of additional hours under LAMC 185.05; discipline; force majeure; hours paid at overtime under Lab. Code 510. Employees asked to leave early voluntarily are still owed pay (FAQ 47).",
+    "'In Writing' includes emails, text messages, scheduling or messaging apps (Rules, definitions). Changes made with <14 days' notice need the employee's written consent.",
+    "Coverage: 300+ employees globally, principal NAICS retail trade (44-45); employees working 2+ hours a week in the City of LA.",
+    "applies_to='retail': covered employers are NAICS retail trade (44-45) only.",
+    "excludes_same_day_split=true: LA Rules (rest between shifts): 'A split shift, which refers to certain shifts that occur on the same workday is not qualified for the rest break premium under the FWWO.'",
+    "exemption_applies_to: Reg. 5.1(2) exempts 'a schedule change initiated by an Employer due to an absence of another scheduled Employee' without limiting it to new shifts; FAQ 46 example is picking up the absent employee's shift."
+  ],
+  "rules": [
+    {
+      "id": "CA.los_angeles.predictive_scheduling.1",
+      "jurisdiction": {
+        "state": "CA",
+        "city": "los angeles"
+      },
+      "level": "city",
+      "type": "predictive_scheduling",
+      "params": {
+        "notice_days": 14,
+        "applies_to": "retail",
+        "applies_if_employees_over": 299,
+        "employee_count_scope": "global",
+        "premium_basis": "regular_rate",
+        "change_premium_hours": 1,
+        "change_premium_hours_under_24h": 1,
+        "moved_premium_hours": 1,
+        "moved_premium_per_attribute": true,
+        "grace_minutes": 15,
+        "reduced_hours_fraction": 0.5,
+        "reduced_fraction_notice_hours": null,
+        "voluntary_additional_hours_exempt": true,
+        "exemption_only_for_absent_coworker_hours": true,
+        "consent_must_be_written": true,
+        "text_message_counts_as_written": true,
+        "coworker_coverage_exempt": false,
+        "exemption_requires_group_message": false,
+        "exemption_message_must_state": [
+          "accepting the hours is voluntary and the employee has a right to decline",
+          "the employee will not receive Predictability Pay for these hours"
+        ],
+        "exemption_note": "Exempt when \"An Employee accepts a schedule change initiated by an Employer due to an absence of another scheduled Employee\"; employer must say acceptance is voluntary, the employee may decline, and no Predictability Pay is owed.",
+        "exemption_applies_to": [
+          "call_in",
+          "extension"
+        ]
+      },
+      "summary": "LA retail (300+ employees globally): inside 14 days, 1 hour at the regular rate for added hours (>15 min) and 1 hour per change of date, time or location; reductions of 15+ min pay half the hours not worked. Voluntarily covering an absent coworker is exempt.",
+      "citation": {
+        "url": "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2025-05/FWWO-RulesandRegulations-2025-05-08.pdf",
+        "title": "LA Office of Wage Standards \u2014 Fair Work Week Rules and Regulations (2025-05-08), Reg. 5 (LAMC \u00a7 185.06)",
+        "excerpt": "An Employee accepts a schedule change initiated by an Employer due to an absence of another scheduled Employee. The Employer must communicate to the Employee that acceptance of the hours is voluntary",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "CA.los_angeles.min_rest_between_shifts.1",
+      "jurisdiction": {
+        "state": "CA",
+        "city": "los angeles"
+      },
+      "level": "city",
+      "type": "min_rest_between_shifts",
+      "params": {
+        "minutes": 600,
+        "premium_multiplier": 1.5,
+        "waivable": true,
+        "premium_applies_to": "shift",
+        "excludes_same_day_split": true
+      },
+      "summary": "A shift starting less than 10 hours after a closing shift needs the employee's written consent and is paid at 1.5x.",
+      "citation": {
+        "url": "https://wagesla.lacity.gov/fair-work-week-information",
+        "title": "Los Angeles Office of Wage Standards \u2014 Fair Work Week Information",
+        "excerpt": "If the second Shift starts less than ten (10) hours after the end of the previous Shift, Employers must pay Employees time and a half",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "CA.los_angeles.minimum_wage.1",
+      "jurisdiction": {
+        "state": "CA",
+        "city": "los angeles"
+      },
+      "level": "city",
+      "type": "minimum_wage",
+      "params": {
+        "dollars_per_hour": 18.42,
+        "effective": "2026-07-01"
+      },
+      "summary": "The City of Los Angeles minimum wage is $18.42 an hour from July 1, 2026.",
+      "citation": {
+        "url": "https://wagesla.lacity.gov/",
+        "title": "Los Angeles Office of Wage Standards \u2014 Minimum Wage",
+        "excerpt": "July 1, 2026  $18.42",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    }
+  ]
+}

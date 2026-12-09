@@ -1,0 +1,16 @@
+[project]
+name = "shiftwright-solver"
+version = "0.1.0"
+description = "Shiftwright's schedule engine as an AWS Lambda: CP-SAT solve, call-out fix, rule check."
+requires-python = ">=3.12,<3.13"
+dependencies = ["ortools==9.15.6755", "pydantic==2.14.3"]
+
+[dependency-groups]
+dev = ["pytest", "boto3"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,118 @@
+{
+  "jurisdiction": {
+    "state": "WA",
+    "city": "seattle"
+  },
+  "level": "city",
+  "notes": [
+    "Employees may decline hours not on the originally posted schedule.",
+    "Right to rest premium is 1.5x for hours worked within the <10 h gap between a closing and the next opening shift.",
+    "Coverage (OLS Q&A \u00a7 C.1): retail or food-service employers with 500 or more employees worldwide (franchise networks aggregated); full-service restaurants also need 40+ full-service locations worldwide. Applies to hourly employees working in Seattle.",
+    "Additional compensation (OLS Q&A \u00a7 H): added hours (any amount) = 1 h at the scheduled rate, pro-rated for additions under 1 h; date/time change with no loss of hours = 1 h; subtraction of hours (incl. sent home early) or on-call not called in = 1/2 x hours not worked at the scheduled rate. Changes under 15 minutes are a grace period; multiple changes to one shift are netted. Premiums are not part of the regular rate for overtime.",
+    "Exceptions (OLS Q&A \u00a7 I.1): employee-requested change documented in writing; employee shift swaps or coverage; voluntary acceptance of a written 'mass communication' (2+ employees) for hours another employee cannot work; voluntary acceptance of an 'in-person group communication' to 2+ currently working employees for unanticipated customer needs (consecutive hours, i.e. extensions); Access to Hours offers; documented discipline; emergencies.",
+    "Call-out repair: a one-on-one call or text to a single employee is NOT exempt (Q&A \u00a7 I.10 Example 1: 1 hour owed). The mass-communication exception does not cover open shifts or hours other than the absent employee's actual hours, and never applies to sending someone home early. Engine keys: exemption_requires_group_message, exemption_min_recipients, exemption_only_for_absent_coworker_hours, exemption_message_must_state.",
+    "Employees may decline any hours not on the originally posted schedule.",
+    "No tip credit: since January 1, 2025 small employers may no longer count tips toward minimum compensation (Seattle OLS minimum wage page); state law also forbids it (RCW 49.46.020(3)). No tipped_minimum_wage rule.",
+    "applies_to='both': retail and food-service establishments (full-service restaurants need 40+ locations).",
+    "excludes_same_day_split=true: OLS Q&A (Right to Rest Q2 Example 4, Q3): two shifts within a single day 'do not qualify for Right to Rest protections'; split shifts are excluded.",
+    "exemption_applies_to: the mass-communication exception covers any 'additional hours that are available because another employee cannot work those scheduled hours' (Q&A \u00a7 I.1, I.10) \u2014 a new shift or extra hours on an existing shift; the in-person group communication exception covers only hours consecutive to the current shift (extensions) for unanticipated customer needs, not absences (Q&A \u00a7 I.19, I.22)."
+  ],
+  "rules": [
+    {
+      "id": "WA.seattle.predictive_scheduling.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": "seattle"
+      },
+      "level": "city",
+      "type": "predictive_scheduling",
+      "params": {
+        "notice_days": 14,
+        "applies_to": "both",
+        "applies_if_employees_over": 499,
+        "employee_count_scope": "global",
+        "premium_basis": "scheduled_rate",
+        "change_premium_hours": 1,
+        "change_premium_hours_under_24h": 1,
+        "moved_premium_hours": 1,
+        "prorate_added_under_1h": true,
+        "grace_minutes": 15,
+        "reduced_hours_fraction": 0.5,
+        "reduced_fraction_notice_hours": null,
+        "voluntary_additional_hours_exempt": true,
+        "consent_must_be_written": true,
+        "text_message_counts_as_written": true,
+        "coworker_coverage_exempt": true,
+        "exemption_requires_group_message": true,
+        "exemption_min_recipients": 2,
+        "exemption_only_for_absent_coworker_hours": true,
+        "exemption_message_must_state": [
+          "describes itself as a mass communication",
+          "accepting the hours is voluntary and the employee may decline",
+          "accepting does not earn additional compensation for schedule changes"
+        ],
+        "exemption_note": "Mass communication: written (email, text, app) to 2+ employees, for hours a scheduled employee cannot work; must say it is \"a mass communication\", accepting is voluntary with right to decline, and no additional compensation is owed.",
+        "food_full_service_min_locations": 40,
+        "exemption_applies_to": [
+          "call_in",
+          "extension"
+        ]
+      },
+      "summary": "Inside 14 days, Seattle pays 1 hour at the scheduled rate for added hours (pro-rated under 1 h; changes under 15 min exempt) or a moved shift, and half the hours not worked for cuts. Hours accepted from a written 'mass communication' covering an absent coworker are exempt.",
+      "citation": {
+        "url": "https://www.seattle.gov/documents/Departments/LaborStandards/SS_QA_FINAL_082025v2.pdf",
+        "title": "Seattle OLS \u2014 Secure Scheduling Comprehensive Q&A (Aug. 2025), \u00a7\u00a7 H-I (SMC 14.22)",
+        "excerpt": "Addition of hours (any amount) 1 hour of pay at scheduled rate ... Change of start/end time or day with no loss of hours 1 hour ... Subtraction of hours Half of the hours not worked",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "WA.seattle.min_rest_between_shifts.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": "seattle"
+      },
+      "level": "city",
+      "type": "min_rest_between_shifts",
+      "params": {
+        "minutes": 600,
+        "premium_multiplier": 1.5,
+        "waivable": false,
+        "excludes_same_day_split": true
+      },
+      "summary": "Hours worked between a closing and opening shift less than 10 hours apart are paid at 1.5x.",
+      "citation": {
+        "url": "https://www.seattle.gov/laborstandards/ordinances/secure-scheduling",
+        "title": "Seattle Office of Labor Standards \u2014 Secure Scheduling Ordinance",
+        "excerpt": "Pay time-and-a-half for any hours worked between closing and opening shifts that are separated by less than 10 hours",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "WA.seattle.minimum_wage.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": "seattle"
+      },
+      "level": "city",
+      "type": "minimum_wage",
+      "params": {
+        "dollars_per_hour": 21.3,
+        "effective": "2026-01-01"
+      },
+      "summary": "Seattle's minimum wage is $21.30 an hour in 2026 for all employers.",
+      "citation": {
+        "url": "https://www.seattle.gov/laborstandards/ordinances/minimum-wage",
+        "title": "Seattle Office of Labor Standards \u2014 Minimum Wage",
+        "excerpt": "2026 minimum wage $21.30; since January 1, 2025 all employers, regardless of size, pay the same minimum wage",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    }
+  ]
+}

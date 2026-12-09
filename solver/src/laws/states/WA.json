@@ -1,0 +1,290 @@
+{
+  "jurisdiction": {
+    "state": "WA",
+    "city": null
+  },
+  "level": "state",
+  "notes": [
+    "Seattle has a city file (Secure Scheduling, $21.30 minimum wage).",
+    "No state daily overtime listed in the DOL table.",
+    "Drafted from US DOL WHD state tables (confidence=medium) on 2026-11-06; upgrade to primary sources pending.",
+    "minimum_wage.effective is the DOL table date (2026-11-05), not the statutory effective date.",
+    "Minors (WAC 296-125-101, eff. 2026-07-01): the school-day cap applies to school days preceding another school day, so Friday is 8 h; the validator treats Friday as a school day (stricter). Minors working past 8 p.m. in service jobs need an adult supervisor on site. Extra param key max_days_week.",
+    "No tip credit: 'Tips and service charges paid to an employee are in addition to, and may not count towards, the employee's hourly minimum wage' (RCW 49.46.020(3), https://app.leg.wa.gov/RCW/default.aspx?cite=49.46.020). No tipped_minimum_wage rule.",
+    "Minor hazardous work (WAC 296-125-131, all minors): mirrors the federal under-18 orders (motor-vehicle driving with the 17-year-old incidental exception, meat-processing machines, bakery machines, balers/compactors, power saws), so federal.json covers them. Under-16 (WAC 296-125-141) is stricter than federal: cooking and baking are banned outright, as is work with or near any power-driven machinery (WA.minor_prohibited_roles.1).",
+    "Alcohol (RCW 66.44.340, .350): only 18+ may serve or sell; 18-20s may not bartend or work in bars/lounges beyond passing through for duties, and grocery sales by 18-20s need a 21+ supervisor on duty (two for spirits). Encoded as under-18 alcohol_service (bar-only roles for 18-20 not representable)."
+  ],
+  "rules": [
+    {
+      "id": "WA.minimum_wage.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "minimum_wage",
+      "params": {
+        "dollars_per_hour": 17.13,
+        "effective": "2026-11-05"
+      },
+      "summary": "Washington's basic minimum wage is $17.13 an hour (DOL table, Nov. 2026).",
+      "citation": {
+        "url": "https://www.dol.gov/agencies/whd/minimum-wage/state",
+        "title": "US DOL WHD \u2014 State Minimum Wage Laws (updated Nov. 5, 2026)",
+        "excerpt": "Basic Minimum Rate (per hour): $17.13",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "medium",
+      "verified": false
+    },
+    {
+      "id": "WA.weekly_overtime.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "weekly_overtime",
+      "params": {
+        "threshold_hours": 40,
+        "multiplier": 1.5
+      },
+      "summary": "Washington requires 1.5x pay after 40 hours in a workweek.",
+      "citation": {
+        "url": "https://www.dol.gov/agencies/whd/minimum-wage/state",
+        "title": "US DOL WHD \u2014 State Minimum Wage Laws (updated Nov. 5, 2026)",
+        "excerpt": "Premium Pay After Designated Hours: Weekly - 40",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "medium",
+      "verified": false
+    },
+    {
+      "id": "WA.meal_break.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "meal_break",
+      "params": {
+        "after_minutes": 300,
+        "duration": 30,
+        "paid": false,
+        "latest_start_minute_of_shift": 300,
+        "waivable_under_minutes": null,
+        "earliest_start_minute_of_shift": 120
+      },
+      "summary": "Washington requires a 30-minute meal period for work over 5 hours.",
+      "citation": {
+        "url": "https://www.dol.gov/agencies/whd/state/meal-breaks",
+        "title": "US DOL WHD \u2014 State meal-period requirements (rev. Jan. 1, 2023)",
+        "excerpt": "\u00bd hour, if work period is more than 5 consecutive hours, to be given not less than 2 hours nor more than 5 hours from beginning of shift",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "medium",
+      "verified": false
+    },
+    {
+      "id": "WA.rest_break.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "rest_break",
+      "params": {
+        "per_minutes_worked": 240,
+        "duration": 10,
+        "paid": true,
+        "max_minutes_without_rest": 180
+      },
+      "summary": "Washington requires a paid 10-minute rest period per 4 hours worked.",
+      "citation": {
+        "url": "https://www.dol.gov/agencies/whd/state/rest-periods",
+        "title": "US DOL WHD \u2014 State paid rest-period requirements (rev. Jan. 1, 2023)",
+        "excerpt": "Paid 10-minute rest period for each 4-hour work period ... Employee may not be required to work more than 3 hours without a rest period",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "medium",
+      "verified": false
+    },
+    {
+      "id": "WA.minor_limits.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "minor_limits",
+      "params": {
+        "age_min": 14,
+        "age_max": 15,
+        "school_week": true,
+        "max_hours_day": 3,
+        "max_hours_week": 16,
+        "earliest_start": 420,
+        "latest_end": 1140,
+        "latest_end_summer": null,
+        "max_hours_non_school_day": 8,
+        "latest_end_before_non_school_day": 1260,
+        "max_days_week": 6
+      },
+      "summary": "During school weeks, minors under 16 may work at most 3 hours on a school day before another school day (8 otherwise), 16 hours and 6 days a week, 7 a.m.-7 p.m. before a school day (9 p.m. Fridays/Saturdays).",
+      "citation": {
+        "url": "https://app.leg.wa.gov/wac/default.aspx?cite=296-125-101",
+        "title": "WAC 296-125-101 \u2014 Hours of work for minors (eff. July 1, 2026)",
+        "excerpt": "A maximum of three hours per day on any school day preceding another school day or otherwise a maximum of eight hours per day; (ii) A maximum of six days per week; (iii) A maximum of 16 hours per week",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "WA.minor_limits.2",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "minor_limits",
+      "params": {
+        "age_min": 14,
+        "age_max": 15,
+        "school_week": false,
+        "max_hours_day": 8,
+        "max_hours_week": 40,
+        "earliest_start": 420,
+        "latest_end": 1260,
+        "latest_end_summer": 1260,
+        "max_days_week": 6
+      },
+      "summary": "During non-school weeks, minors under 16 may work at most 8 hours a day, 40 hours and 6 days a week, 7 a.m.-9 p.m.",
+      "citation": {
+        "url": "https://app.leg.wa.gov/wac/default.aspx?cite=296-125-101",
+        "title": "WAC 296-125-101 \u2014 Hours of work for minors (eff. July 1, 2026)",
+        "excerpt": "during nonschool weeks: (i) A maximum of eight hours per day; (ii) A maximum of six days per week; (iii) A maximum of 40 hours per week; (iv) No earlier than 7:00 a.m.; and (v) No later than 9:00 p.m.",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "WA.minor_limits.3",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "minor_limits",
+      "params": {
+        "age_min": 16,
+        "age_max": 17,
+        "school_week": true,
+        "max_hours_day": 4,
+        "max_hours_week": 20,
+        "earliest_start": 420,
+        "latest_end": 1320,
+        "latest_end_summer": null,
+        "max_hours_non_school_day": 8,
+        "latest_end_before_non_school_day": 1440,
+        "max_days_week": 6
+      },
+      "summary": "During school weeks, 16- and 17-year-olds may work at most 4 hours on a school day before another school day (8 otherwise), 20 hours and 6 days a week, 7 a.m.-10 p.m. before a school day (midnight Fridays/Saturdays).",
+      "citation": {
+        "url": "https://app.leg.wa.gov/wac/default.aspx?cite=296-125-101",
+        "title": "WAC 296-125-101 \u2014 Hours of work for minors (eff. July 1, 2026)",
+        "excerpt": "A maximum of four hours per day on any school day preceding another school day ... (iii) A maximum of 20 hours per week ... (v) No later than 10:00 p.m. on any day preceding a school day",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "WA.minor_limits.4",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "minor_limits",
+      "params": {
+        "age_min": 16,
+        "age_max": 17,
+        "school_week": false,
+        "max_hours_day": 8,
+        "max_hours_week": 48,
+        "earliest_start": 300,
+        "latest_end": 1440,
+        "latest_end_summer": null,
+        "max_days_week": 6
+      },
+      "summary": "During non-school weeks, 16- and 17-year-olds may work at most 8 hours a day, 48 hours and 6 days a week, 5 a.m.-midnight.",
+      "citation": {
+        "url": "https://app.leg.wa.gov/wac/default.aspx?cite=296-125-101",
+        "title": "WAC 296-125-101 \u2014 Hours of work for minors (eff. July 1, 2026)",
+        "excerpt": "during nonschool weeks: (i) Maximum of eight hours per day; (ii) Maximum of six days per week; (iii) Maximum of 48 hours per week; (iv) No earlier than 5:00 a.m.; and (v) No later than 12:00 a.m.",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "WA.minor_prohibited_roles.1",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "minor_prohibited_roles",
+      "params": {
+        "age_below": 16,
+        "role_tags": [
+          "cooking",
+          "fryer",
+          "bakery_machine",
+          "ladder_scaffold",
+          "meat_slicer",
+          "baler_compactor",
+          "power_saw",
+          "motor_vehicle_driving",
+          "powered_industrial_truck"
+        ]
+      },
+      "summary": "In Washington minors under 16 may not cook or bake (no federal grill/auto-fryer exception), use ladders or scaffolds, work with or near any power-driven machinery, or drive.",
+      "citation": {
+        "url": "https://app.leg.wa.gov/wac/default.aspx?cite=296-125-141",
+        "title": "WAC 296-125-141 \u2014 Prohibited and hazardous employment, special restrictions for minors under 16",
+        "excerpt": "(5) In occupations involving operation or repair, oiling, cleaning, adjusting, or setting up of or working in proximity to any power-driven machinery. (6) ... motor vehicles ... (8) ... ladders, scaffolds ... (9) ... baking. (10) ... cooking.",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "WA.minor_prohibited_roles.2",
+      "jurisdiction": {
+        "state": "WA",
+        "city": null
+      },
+      "level": "state",
+      "type": "minor_prohibited_roles",
+      "params": {
+        "age_below": 18,
+        "role_tags": [
+          "alcohol_service"
+        ],
+        "exception_note": "18-20-year-olds may take orders for, serve and sell liquor in restaurants, clubs, snack bars, caterers and sports venues outside bars/lounges (RCW 66.44.350), and sell/stock in grocery or beer/wine shops with a 21+ supervisor on duty (two for spirits) (RCW 66.44.340)."
+      },
+      "summary": "In Washington, serving or selling alcohol starts at 18: 18-20-year-olds may serve in restaurant dining areas (not bars or lounges) and sell in grocery stores with a 21+ supervisor on duty.",
+      "citation": {
+        "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=66.44.350",
+        "title": "RCW 66.44.350 \u2014 Employees 18 and over allowed to serve and carry liquor",
+        "excerpt": "employees ... who are between eighteen and twenty-one years of age may take orders for, serve, and sell liquor in any part of the licensed premises except cocktail lounges, bars, or other areas classified ... off-limits",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "jurisdiction": {
+    "state": "IL",
+    "city": "chicago"
+  },
+  "level": "city",
+  "notes": [
+    "Fair Workweek (MCC ch. 6-110) covers employees in retail and six other industries earning <= $33.85/hour or <= $64,945.55/year, at employers with 100+ employees globally (chicago.gov, read 2026-11-06).",
+    "Right to rest premium is 1.25x for the entire shift that begins <10 h after the previous day's shift (extra key premium_applies_to='shift').",
+    "Minimum wage applies to employers with 4+ employees; rises every July 1.",
+    "Predictability pay (MCC 6-110-050(b)): per changed shift inside the 14-day window \u2014 added hours (incl. new shift or extension) = 1 h; date/time moved with no loss of hours = 1 h; cut/cancelled with >24 h notice = 1 h; cut/cancelled with <24 h notice = >=50% of the regular rate for the scheduled hours not worked. 'Predictability Pay' is paid hourly at the employee's regular rate (6-110-020).",
+    "Exemptions (6-110-050(d)): (2) mutually agreed shift trade or coverage arrangement between covered employees; (3) change mutually agreed by employee and employer and confirmed in writing; (4) employee-requested change confirmed in writing (incl. sick leave). A call-in to cover an absent coworker that the employee accepts by text is exempt under (3); the employee who called out is exempt under (4) if the request is in writing. Employees may decline hours added with <14 days' notice (6-110-050(a)).",
+    "'Writing' or 'written' = printed or printable communication incl. email, text message or computer system (MCC 6-110-020, https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2639928).",
+    "Coverage (MCC 6-110-020): 'Employer' = 100+ employees globally (250+ for not-for-profits), 50 of whom are Covered Employees, primarily engaged in a Covered Industry (Retail is one); Restaurants need 30+ locations and 250+ employees globally. Covered Employee: majority of work time in Chicago, in a covered industry, and pay <= the indexed threshold ($26.00/h or $50,000/yr in the code; $33.85/h or $64,945.55/yr per chicago.gov for 2026).",
+    "Tipped minimum wage: max_tip_credit_per_hour 4.09 = $17.05 \u2212 $12.96 (chicago.gov, read 2026-11-07). Chicago's One Fair Wage ordinance phases the tip credit out by July 1, 2028 (not encoded; future steps need their published amounts).",
+    "applies_to='both': Covered Industries include Retail and Restaurants (MCC 6-110-020); Restaurants also need 30+ locations and 250+ employees globally.",
+    "excludes_same_day_split=true: MCC 6-110-070 applies to 'a shift that begins less than 10 hours after the end of the previous day's shift' (previous day only).",
+    "exemption_applies_to: MCC 6-110-050(d)(3) exempts any 'Work Schedule change that is mutually agreed to ... and is confirmed in writing' \u2014 call-ins and extensions alike.",
+    "alcohol_service ages (MCC 4-60-140(a), 4-60-143): IL.chicago.minor_prohibited_roles.1 bans under-21 conservatively (the validator cannot check training); a restaurant may lawfully let a trained 18-20-year-old serve drinks prepared/opened by a 21+ employee (not under tavern or late-hour licenses) \u2014 if the store confirms training, rule .2 (under 18, no exception) is the floor. Under-21s may work as hosts/hostesses in restaurants but not handle alcohol. At premises whose principal business is alcohol sales (taverns), under-21s may not work at all while open."
+  ],
+  "rules": [
+    {
+      "id": "IL.chicago.predictive_scheduling.1",
+      "jurisdiction": {
+        "state": "IL",
+        "city": "chicago"
+      },
+      "level": "city",
+      "type": "predictive_scheduling",
+      "params": {
+        "notice_days": 14,
+        "applies_to": "both",
+        "applies_if_employees_over": 99,
+        "employee_count_scope": "global",
+        "min_covered_employees": 50,
+        "covered_wage_max_hourly": 33.85,
+        "covered_salary_max_annual": 64945.55,
+        "premium_basis": "regular_rate",
+        "change_premium_hours": 1,
+        "change_premium_hours_under_24h": 1,
+        "moved_premium_hours": 1,
+        "reduced_premium_hours": 1,
+        "reduced_hours_fraction": 0.5,
+        "reduced_fraction_notice_hours": 24,
+        "voluntary_additional_hours_exempt": true,
+        "consent_must_be_written": true,
+        "text_message_counts_as_written": true,
+        "coworker_coverage_exempt": true,
+        "exemption_requires_group_message": false,
+        "exemption_note": "Exempt: \"A Work Schedule change that is mutually agreed to by the Covered Employee and Employer and is confirmed in writing\"; \"writing\" includes \"text message\" (MCC 6-110-050(d)(3), 6-110-020).",
+        "food_applies_if_employees_over": 249,
+        "food_min_locations": 30,
+        "exemption_applies_to": [
+          "call_in",
+          "extension"
+        ]
+      },
+      "summary": "Inside 14 days, Chicago Fair Workweek pays 1 hour at the regular rate per shift where the employer adds hours, moves the shift, or cuts it with >24 h notice; cuts with <24 h notice pay 50% of the lost hours. Changes the employee agrees to in writing (text counts) are exempt.",
+      "citation": {
+        "url": "https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2639980",
+        "title": "Chicago Mun. Code \u00a7 6-110-050(b), (d) \u2014 Fair Workweek schedule changes",
+        "excerpt": "One hour of Predictability Pay for each shift in which the Employer: (A) adds hours of work. (B) changes the date or time ... (C) with more than 24 hours' notice, cancels or subtracts hours",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "IL.chicago.min_rest_between_shifts.1",
+      "jurisdiction": {
+        "state": "IL",
+        "city": "chicago"
+      },
+      "level": "city",
+      "type": "min_rest_between_shifts",
+      "params": {
+        "minutes": 600,
+        "premium_multiplier": 1.25,
+        "waivable": false,
+        "premium_applies_to": "shift",
+        "excludes_same_day_split": true
+      },
+      "summary": "A shift that starts less than 10 hours after the previous day's shift is paid at 1.25x, and the employee may decline it.",
+      "citation": {
+        "url": "https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2639980",
+        "title": "Chicago Mun. Code \u00a7 6-110-070 \u2014 Right to rest",
+        "excerpt": "works a shift that begins less than 10 hours after the end of the previous day's shift ... 1.25 times the Covered Employee's regular rate",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "IL.chicago.minimum_wage.1",
+      "jurisdiction": {
+        "state": "IL",
+        "city": "chicago"
+      },
+      "level": "city",
+      "type": "minimum_wage",
+      "params": {
+        "dollars_per_hour": 17.05,
+        "effective": "2026-07-01"
+      },
+      "summary": "Chicago's minimum wage is $17.05 an hour from July 1, 2026 for employers with 4 or more employees.",
+      "citation": {
+        "url": "https://www.chicago.gov/city/en/depts/bacp/supp_info/minimumwageinformation.html",
+        "title": "City of Chicago \u2014 Minimum Wage",
+        "excerpt": "As of July 1, 2026, the minimum wage in Chicago is $17.05 per hour for employers with 4 or more employees.",
+        "last_verified": "2026-11-06"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "IL.chicago.tipped_minimum_wage.1",
+      "jurisdiction": {
+        "state": "IL",
+        "city": "chicago"
+      },
+      "level": "city",
+      "type": "tipped_minimum_wage",
+      "params": {
+        "cash_wage_per_hour": 12.96,
+        "max_tip_credit_per_hour": 4.09,
+        "effective": "2026-07-01"
+      },
+      "summary": "In Chicago (employers with 4+ employees) the tipped minimum wage is $12.96 an hour from July 1, 2026; if wages plus tips fall short of $17.05 the employer makes up the difference.",
+      "citation": {
+        "url": "https://www.chicago.gov/city/en/depts/bacp/supp_info/minimumwageinformation.html",
+        "title": "City of Chicago BACP \u2014 Minimum Wage (tipped workers)",
+        "excerpt": "Tipped workers ... have a minimum wage of $12.96 for employers with 4 or more employees. If a tipped worker's wages plus tips do not equal at least the full minimum wage, the employer must make up the difference.",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "IL.chicago.minor_prohibited_roles.1",
+      "jurisdiction": {
+        "state": "IL",
+        "city": "chicago"
+      },
+      "level": "city",
+      "type": "minor_prohibited_roles",
+      "params": {
+        "age_below": 21,
+        "role_tags": [
+          "alcohol_service"
+        ],
+        "exception_age_min": 18,
+        "exception_note": "Restaurants (not tavern or late-hour licenses): employees 18+ who completed Illinois Liquor Commission responsible alcohol service training may serve drinks prepared, mixed or opened by a manager or employee 21+; supermarkets: trained 18+ may stock and sell (MCC 4-60-143(a)(5), (b))."
+      },
+      "summary": "In Chicago no one under 21 may handle, sell, serve or deliver alcohol at a liquor licensee, except trained servers 18+ in restaurants serving drinks a 21+ employee prepared or opened (and trained 18+ supermarket staff).",
+      "citation": {
+        "url": "https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2632104",
+        "title": "Chicago Mun. Code \u00a7 4-60-140(a) \u2014 Liquor dealers, prohibited activities",
+        "excerpt": "a person under the age of 21 years ... where the sale of alcoholic liquor is not the main or principal business may not work ... in connection with the handling, selling, serving or delivering of alcoholic liquor",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    },
+    {
+      "id": "IL.chicago.minor_prohibited_roles.2",
+      "jurisdiction": {
+        "state": "IL",
+        "city": "chicago"
+      },
+      "level": "city",
+      "type": "minor_prohibited_roles",
+      "params": {
+        "age_below": 18,
+        "role_tags": [
+          "alcohol_service"
+        ]
+      },
+      "summary": "In Chicago no one under 18 may serve or sell alcohol under any exception (the restaurant and supermarket exceptions start at 18).",
+      "citation": {
+        "url": "https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2632138",
+        "title": "Chicago Mun. Code \u00a7 4-60-143(a)(5), (b) \u2014 Hiring of persons under 21",
+        "excerpt": "If the licensed premises is a restaurant, an employee of the licensee who: (i) is at least 18 years of age: and (ii) obtained and completed training in basic responsible alcohol service",
+        "last_verified": "2026-11-07"
+      },
+      "confidence": "high",
+      "verified": false
+    }
+  ]
+}
