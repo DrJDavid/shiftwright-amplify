@@ -1,7 +1,7 @@
 """Lambda entry point. S3 calls it when the web app writes jobs/<owner>/<job>/request.json.
 
 It writes, next to the request:
-    status.json  {"state": "running", "started_at": epoch seconds}   as soon as it starts
+    status.json  {"state": "running", "started_at": .., "deadline_at": ..}  as soon as it starts (epoch s)
     result.json  the dict jobs.run returns, plus "finished_at"       when it is done
 
 The web app polls for result.json. Only the web app's server code can write to the bucket, and it
@@ -37,7 +37,10 @@ def lambda_handler(event: dict, context) -> dict:
             print(json.dumps({"skipped": key}))
             continue
         base = key.rsplit("/", 1)[0]
-        _put(bucket, f"{base}/status.json", {"state": "running", "started_at": time.time()})
+        now = time.time()
+        # deadline_at: when Lambda will stop this run; past it with no result.json, the build failed.
+        _put(bucket, f"{base}/status.json", {"state": "running", "started_at": now,
+                                              "deadline_at": now + context.get_remaining_time_in_millis() / 1000})
         try:
             job = json.loads(s3.get_object(Bucket=bucket, Key=key)["Body"].read())
         except (ValueError, s3.exceptions.NoSuchKey) as e:

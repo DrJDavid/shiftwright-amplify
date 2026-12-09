@@ -5,7 +5,9 @@ or {"ok": False, "op": ..., "error": "plain sentence"}. Nothing in here touches 
 the web app owns the store, sends its whole config, and decides what to save.
 
 Ops:
-    solve     {config, time_limit_s?, previous?}  -> {schedule, validation}
+    solve     {config, time_limit_s?, max_s?, previous?} -> {schedule, validation}
+              time_limit_s null (the default) = run until the week stops improving, within max_s
+              (default SOLVE_MAX_S); a number = a fixed budget.
     validate  {config, schedule}                  -> validation
     fix       {config, schedule, callouts, day, now, outreach_mode?, declined_employee_ids?} -> fix plan
     explain   {config, schedule, gap}             -> [gap reason]
@@ -38,7 +40,11 @@ from shiftwright_validator import validate  # noqa: E402
 
 from .rules import usable  # noqa: E402
 
-SOLVE_MAX_S = 90.0  # the old API's cap for "until it stops improving"
+# How long "until it stops improving" may run. The engine usually stops sooner, when a better week
+# hasn't turned up for a while; this cap only bites while it is still improving. A store leader would
+# rather wait a few minutes than get a worse week. A job may ask for more with max_s, up to what the
+# Lambda has left (15 min timeout).
+SOLVE_MAX_S = 300.0
 FIX_LIMIT_S = 8.0
 
 
@@ -66,6 +72,7 @@ def _solve(job: dict, max_s: float) -> dict:
     cfg, notes = usable(_config(job))  # an incomplete rule is set aside with a note, never a failed build
     previous = Schedule.model_validate(job["previous"]) if job.get("previous") else None
     limit = job.get("time_limit_s")
+    max_s = min(float(job.get("max_s") or SOLVE_MAX_S), max_s)
     if limit is None:
         sched = solve_week(cfg, time_limit_s=None, previous=previous, max_s=max_s)
     else:
@@ -120,14 +127,14 @@ OPS: dict[str, Callable[[dict, float], Any]] = {
 def run(job: dict, max_s: float = SOLVE_MAX_S) -> dict:
     """Run one job. Never raises: a bad request or an engine crash becomes {"ok": False, "error": ...}.
 
-    `max_s` is the most the engine may spend; the Lambda passes what is left of its own timeout."""
+    `max_s` is the most any op may spend; the Lambda passes what is left of its own timeout."""
     op = job.get("op") if isinstance(job, dict) else None
     started = time.monotonic()
     out: dict[str, Any] = {"op": op}
     try:
         if op not in OPS:
             raise JobError(f"Unknown job {op!r}. Expected one of: {', '.join(OPS)}.")
-        out["result"] = OPS[op](job, max(1.0, min(SOLVE_MAX_S, max_s)))
+        out["result"] = OPS[op](job, max(1.0, max_s))
         out["ok"] = True
     except JobError as e:
         out.update(ok=False, error=str(e))

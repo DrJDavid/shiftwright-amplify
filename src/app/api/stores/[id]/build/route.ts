@@ -38,7 +38,7 @@ export async function POST(_request: Request, ctx: { params: Promise<{ id: strin
     }
 
     const jobId = crypto.randomUUID();
-    // time_limit_s null: let the engine run until it stops improving (up to about 90 seconds).
+    // time_limit_s null: let the engine run until it stops improving (up to 5 minutes by default).
     await putRequest(me.uid, jobId, { op: "solve", config, time_limit_s: null }, store.id as string);
     return Response.json({ jobId }, { headers: { "cache-control": "no-store" } });
   } catch (e) {

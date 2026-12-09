@@ -112,7 +112,7 @@ export function BuildWeek({ storeId }: { storeId: string }) {
         </button>
         {building && (
           <p className="text-sm text-zinc-500" aria-live="polite">
-            Building for {clock(elapsed)}. A full build takes up to about a minute and a half.
+            Building for {clock(elapsed)}. The engine keeps going while it finds a better week, up to about five minutes.
           </p>
         )}
       </div>
