@@ -243,3 +243,79 @@ export type ValidationReport = {
   violations: Violation[];
   recomputed_metrics: ScheduleMetrics;
 };
+
+// ---------------------------------------------------------------- call-out fixer
+
+export type CallOut = { employee_id: string; day: number; reported_at: number };
+
+export type Lever = "call_in" | "extend" | "reassign" | "drop_coverage";
+
+export type FixAction = {
+  lever: Lever;
+  employee_id?: string | null;
+  role_id?: string | null;
+  start: number;
+  end: number;
+  added_cost_dollars: number;
+  premium_pay_dollars?: number;
+  law_rule_ids?: string[];
+  rationale: string;
+};
+
+export type OutreachCandidate = {
+  rank: number;
+  employee_id: string;
+  proposed_shift: Shift;
+  added_cost_dollars: number;
+  est_accept_prob: number;
+  why: string;
+  premium_pay_dollars?: number;
+  law_rule_ids?: string[];
+  premium_note?: string;
+};
+
+export type FixPlan = {
+  plan_id?: string | null;
+  outreach_mode?: "one_to_one" | "group_offer";
+  actions: FixAction[];
+  outreach_queue: OutreachCandidate[];
+  schedule_if_all_accept: Schedule;
+  schedule_if_none_accept: Schedule;
+  coverage_before_pct: number;
+  coverage_after_best_pct: number;
+  coverage_after_worst_pct: number;
+};
+
+// ---------------------------------------------------------------- labor law
+
+export type LawRuleType =
+  | "weekly_overtime"
+  | "daily_overtime"
+  | "meal_break"
+  | "rest_break"
+  | "minor_limits"
+  | "minor_prohibited_roles"
+  | "min_rest_between_shifts"
+  | "predictive_scheduling"
+  | "reporting_time_pay"
+  | "minimum_wage"
+  | "tipped_minimum_wage";
+
+export type LawRule = {
+  id: string;
+  jurisdiction: Jurisdiction;
+  level: "federal" | "state" | "city";
+  type: LawRuleType;
+  params: Record<string, unknown>;
+  summary: string;
+  citation: Citation;
+  confidence: "high" | "medium" | "low";
+  verified?: boolean;
+};
+
+export type LawPack = {
+  jurisdiction: Jurisdiction;
+  rules: LawRule[];
+  coverage: "full" | "state_only" | "federal_fallback";
+  warnings?: string[];
+};
