@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { backend } from "@/lib/backend";
-import { BuildWeek } from "./build-week";
 
 type User = { id: string; email: string; name?: string };
 type Store = { id: string; name: string; created_at: string };
@@ -143,9 +143,12 @@ function Stores({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       {stores?.length === 0 && <p className="text-zinc-500">No stores yet. Add the one you run.</p>}
       <ul className="flex flex-col gap-2">
         {stores?.map((s) => (
-          <li key={s.id} className="rounded border px-3 py-2">
-            <p>{s.name}</p>
-            <BuildWeek storeId={s.id} />
+          <li key={s.id}>
+            <Link href={`/stores/${s.id}`}
+              className="flex items-center justify-between rounded border px-3 py-2 hover:border-zinc-900 dark:hover:border-zinc-100">
+              <span>{s.name}</span>
+              <span className="text-sm text-zinc-500">Open →</span>
+            </Link>
           </li>
         ))}
       </ul>

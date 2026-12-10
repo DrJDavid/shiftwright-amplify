@@ -1,11 +1,12 @@
-import { jobState } from "@/lib/job-state";
 import { NotConfigured, signedIn } from "@/lib/server/session";
-import { JobsNotConnected, isJobId, readJob } from "@/lib/server/jobs";
+import { JobsNotConnected, isJobId } from "@/lib/server/jobs";
+import { checkJob } from "@/lib/server/builds";
 
 // GET /api/jobs/<jobId>: how the caller's week build is going.
 // Answers { state: "queued" | "running" | "done" | "failed", ... } (see JobView in job-state.ts).
 // The S3 key is built from the signed-in caller's own id, never from the request, so a job id
-// that belongs to someone else simply isn't found. The first "done" saves the schedule.
+// that belongs to someone else simply isn't found. The first "done" saves the schedule and marks
+// the build done; "failed" marks it failed (settleJob in src/lib/server/builds.ts).
 
 const noStore = { "cache-control": "no-store" };
 const fail = (status: number, error: string) => Response.json({ error }, { status, headers: noStore });
@@ -18,22 +19,12 @@ export async function GET(_request: Request, ctx: { params: Promise<{ jobId: str
     const me = await signedIn();
     if (!me) return fail(401, "Your sign-in has ended. Sign in again to see this build.");
 
-    const job = await readJob(me.uid, jobId);
-    if (!job) return fail(404, "We couldn't find that build.");
+    const checked = await checkJob(me, jobId);
+    if (!checked) return fail(404, "We couldn't find that build.");
 
-    const view = jobState({ ...job, now: Date.now() / 1000 });
+    const { view, saved } = checked;
     if (view.state !== "done") return Response.json(view, { headers: noStore });
 
-    // Save it once: job_id is unique, and a repeat poll's insert is ignored.
-    let saved = false;
-    if (job.storeId) {
-      const { error } = await me.db.from("schedules").upsert(
-        { store_id: job.storeId, job_id: jobId, schedule: view.schedule, validation: view.validation },
-        { onConflict: "job_id", ignoreDuplicates: true },
-      );
-      if (error) console.error("save schedule", error);
-      else saved = true;
-    }
     return Response.json(
       {
         ...view,

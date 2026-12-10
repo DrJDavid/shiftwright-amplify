@@ -24,3 +24,86 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Workspace tokens (ported from the earlier Shiftwright web app, on the zinc palette).
+   ink/ink-2/muted: text; paper/panel: surfaces; rule/rule-soft: lines;
+   pine: covered and confirmed; gap: uncovered and broken rules; warn: needs a look. */
+:root {
+  --paper: #f4f4f5;
+  --panel: #ffffff;
+  --ink: #18181b;
+  --ink-2: #3f3f46;
+  --muted: #71717a;
+  --rule: #d4d4d8;
+  --rule-soft: #e4e4e7;
+  --pine: #0b5d4f;
+  --pine-dark: #084a3f;
+  --pine-wash: #e3efec;
+  --gap: #b42318;
+  --gap-wash: #fbe9e7;
+  --warn: #8f5200;
+  --warn-wash: #fdf1dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #09090b;
+    --panel: #18181b;
+    --ink: #fafafa;
+    --ink-2: #d4d4d8;
+    --muted: #a1a1aa;
+    --rule: #3f3f46;
+    --rule-soft: #27272a;
+    --pine: #3fae96;
+    --pine-dark: #8fdcc9;
+    --pine-wash: #12302a;
+    --gap: #f97066;
+    --gap-wash: #3b1714;
+    --warn: #f1b450;
+    --warn-wash: #36280f;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
+  --color-pine: var(--pine);
+  --color-pine-dark: var(--pine-dark);
+  --color-pine-wash: var(--pine-wash);
+  --color-gap: var(--gap);
+  --color-gap-wash: var(--gap-wash);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+}
+
+/* An indeterminate bar for a build in progress. */
+@keyframes sw-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.sw-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--pine);
+  animation: sw-indeterminate 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-progress::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
