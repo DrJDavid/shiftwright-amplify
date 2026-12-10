@@ -33,9 +33,9 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     if (!req) return fail(404, "We couldn't find that request.");
     if (req.state !== "pending") return fail(409, "That request was already decided or withdrawn.");
 
-    let configChanged = false;
+    // Work out the new setup before deciding, so a request that can't apply stays pending.
+    let next: StoreConfig | null = null;
     if (body.data.decision === "approve") {
-      let next: StoreConfig;
       try {
         next = applyRequest(
           store.config as unknown as StoreConfig,
@@ -47,10 +47,10 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       } catch (e) {
         return fail(422, e instanceof Error ? e.message : "That request can't be applied.");
       }
-      await saveConfig(me, id, next as unknown as Record<string, unknown>);
-      configChanged = true;
     }
 
+    // Decide first, only if it's still pending: a member can withdraw (never edit) a pending
+    // request, so what was read above is what gets decided, and a withdraw that lands first wins.
     const state = body.data.decision === "approve" ? "approved" : "declined";
     const upd = await me.db
       .from("team_requests")
@@ -60,9 +60,19 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       .select("state")
       .maybeSingle();
     if (upd.error) throw upd.error;
-    if (!upd.data) return fail(409, "That request changed while you were deciding. Reload and try again.");
+    if (!upd.data) return fail(409, "That request was withdrawn or decided while you were looking. Reload to see it.");
 
-    return Response.json({ state, config_changed: configChanged }, { headers: noStore });
+    if (next) {
+      try {
+        await saveConfig(me, id, next as unknown as Record<string, unknown>);
+      } catch (e) {
+        // Put the request back so the leader can try again; the setup didn't change.
+        await me.db.from("team_requests").update({ state: "pending", decided_note: null, decided_at: null }).eq("id", requestId);
+        throw e;
+      }
+    }
+
+    return Response.json({ state, config_changed: Boolean(next) }, { headers: noStore });
   } catch (e) {
     if (e instanceof NotConfigured) return fail(503, "The app isn't connected to its backend yet.");
     console.error("decide request", e);
