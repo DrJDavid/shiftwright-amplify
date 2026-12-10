@@ -18,6 +18,28 @@ import type {
 /** One person who called out: from when (minute of the day) and the reason the leader gave. */
 export type CalloutPerson = { employee_id: string; from_minute: number; reason: string };
 
+/** A public.callouts row (migrations/20261210180000_create_callouts.sql) as the Fix tab sees it. */
+export type CalloutRow = {
+  id: string;
+  store_id: string;
+  schedule_id: string | null;
+  day: number;
+  now_minute: number;
+  people: CalloutPerson[];
+  declined_employee_ids: string[];
+  job_id: string;
+  state: "planning" | "planned" | "failed" | "applied";
+  plan: FixPlan | null;
+  error: string | null;
+  applied_schedule_id: string | null;
+  created_at: string;
+  planned_at: string | null;
+  applied_at: string | null;
+};
+
+/** What GET /api/stores/<id>/fix/<calloutId> adds once there's a plan. */
+export type PlanSummary = { day: DaySteps; wage_before: number | null };
+
 /** What POST /api/stores/<id>/fix takes. */
 export type FixInput = { day: number; now: number; people: CalloutPerson[] };
 
@@ -159,12 +181,12 @@ export type PlanMoney = {
   wageIfAllAccept: number | null;
 };
 
-export function planMoney(plan: FixPlan, base: Pick<Schedule, "metrics"> | null): PlanMoney {
+export function planMoney(plan: FixPlan, wageBefore: number | null): PlanMoney {
   const paid = plan.actions.filter((a) => a.lever !== "drop_coverage");
   return {
     rightAway: round2(paid.reduce((s, a) => s + (a.added_cost_dollars || 0), 0)),
     premiumRightAway: round2(paid.reduce((s, a) => s + (a.premium_pay_dollars || 0), 0)),
-    wageBefore: base?.metrics?.total_wage_cost ?? null,
+    wageBefore,
     wageAfter: plan.schedule_if_none_accept.metrics?.total_wage_cost ?? null,
     wageIfAllAccept: plan.schedule_if_all_accept.metrics?.total_wage_cost ?? null,
   };
@@ -272,8 +294,12 @@ function clock12(minutes: number): string {
  * The engine's sentences name people and roles by id ("e034", "fitting_room") and use 24-hour
  * times ("06:04"). For display only: ids become names, times become "6:04a". Nothing else changes.
  */
-export function humanizer(config: Pick<StoreConfig, "employees" | "roles">): (text: string) => string {
-  const names = new Map<string, string>();
+export function humanizer(
+  config: Pick<StoreConfig, "employees" | "roles">,
+  /** More ids to swap, e.g. store rule ids for their words. */
+  extra: Map<string, string> = new Map(),
+): (text: string) => string {
+  const names = new Map<string, string>(extra);
   for (const e of config.employees) names.set(e.id, e.name);
   for (const r of config.roles) names.set(r.id, r.name);
   const keys = [...names.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -282,5 +308,46 @@ export function humanizer(config: Pick<StoreConfig, "employees" | "roles">): (te
     let t = text.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, (_, h: string, m: string) => clock12(Number(h) * 60 + Number(m)));
     if (idRx) t = t.replace(idRx, (id) => names.get(id) ?? id);
     return t;
+  };
+}
+
+/**
+ * The day's shifts once the call-outs happened, before any fix: each called-out person's shifts
+ * that day stop when they're out (the earlier of their "from" and `now`); the rest stay.
+ */
+export function afterCallouts(shifts: Shift[], input: FixInput): Shift[] {
+  const out = new Map(input.people.map((p) => [p.employee_id, Math.min(p.from_minute, input.now)]));
+  const kept: Shift[] = [];
+  for (const s of shifts) {
+    const at = s.day === input.day ? out.get(s.employee_id) : undefined;
+    if (at === undefined || s.end <= at) {
+      kept.push(s);
+      continue;
+    }
+    if (s.start >= at) continue;
+    kept.push({
+      ...s,
+      end: at,
+      segments: s.segments.filter((g) => g.start < at).map((g) => ({ ...g, end: Math.min(g.end, at) })),
+      breaks: (s.breaks ?? []).filter((b) => b.end <= at),
+    });
+  }
+  return kept;
+}
+
+/** The day's coverage at each step of a repair, in percent (null when the day has no demand). */
+export type DaySteps = { before: number | null; afterCallouts: number | null; withPlan: number | null; ifAllAccept: number | null };
+
+export function daySteps(
+  config: Pick<StoreConfig, "demand">,
+  base: Pick<Schedule, "shifts"> | null,
+  plan: Pick<FixPlan, "schedule_if_none_accept" | "schedule_if_all_accept">,
+  input: FixInput,
+): DaySteps {
+  return {
+    before: dayCoveragePct(config, base, input.day),
+    afterCallouts: base ? dayCoveragePct(config, { shifts: afterCallouts(base.shifts, input) }, input.day) : null,
+    withPlan: dayCoveragePct(config, plan.schedule_if_none_accept, input.day),
+    ifAllAccept: dayCoveragePct(config, plan.schedule_if_all_accept, input.day),
   };
 }

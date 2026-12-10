@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chat } from "@/components/chat/Chat";
+import { FixTab } from "@/components/fix/FixTab";
+import { ReceiptTab } from "@/components/receipt/ReceiptTab";
 import { useWeekBuild, type Settled } from "@/components/build/use-week-build";
 import { backend } from "@/lib/backend";
 import type { Gap, Schedule, StoreConfig, ValidationReport } from "@/lib/contracts";
@@ -13,15 +15,18 @@ import { GapSheet } from "./GapSheet";
 import { ScheduleTab } from "./ScheduleTab";
 import { TeamTab } from "./TeamTab";
 
-// The workspace for one store: the week on the left (Schedule, Coverage, Team & rules), the store
+// The workspace for one store: the week on the left (Schedule, Coverage, Call-outs, Receipt,
+// Team & rules), the store
 // assistant on the right (a collapsible panel on small screens). It loads from
 // GET /api/stores/<id>/latest, which first settles any build that finished while no tab was open,
 // and resumes showing progress for a build still running.
 
-type Tab = "schedule" | "coverage" | "team";
+type Tab = "schedule" | "coverage" | "fix" | "receipt" | "team";
 const TABS: { id: Tab; label: string }[] = [
   { id: "schedule", label: "Schedule" },
   { id: "coverage", label: "Coverage" },
+  { id: "fix", label: "Call-outs" },
+  { id: "receipt", label: "Receipt" },
   { id: "team", label: "Team & rules" },
 ];
 
@@ -142,7 +147,7 @@ export function Workspace({ storeId }: { storeId: string }) {
   const juris = config?.store.jurisdiction;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-paper text-ink lg:h-dvh">
+    <div className="flex min-h-dvh flex-col bg-paper text-ink lg:h-dvh print:hidden">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule bg-panel px-4 py-2.5">
         <Link href="/" className="text-sm text-muted hover:text-ink">
           ← Stores
@@ -234,6 +239,16 @@ export function Workspace({ storeId }: { storeId: string }) {
               day={coverageDay}
               onDayChange={setCoverageDay}
               onGapClick={setOpenGap}
+            />
+          ) : tab === "fix" ? (
+            <FixTab storeId={storeId} config={config} schedule={schedule} colors={colors} onApplied={() => void load()} />
+          ) : tab === "receipt" ? (
+            <ReceiptTab
+              storeId={storeId}
+              storeName={data.store.name}
+              config={config}
+              schedule={schedule}
+              validation={data.validation}
             />
           ) : (
             <TeamTab config={config} colors={colors} />

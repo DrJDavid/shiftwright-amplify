@@ -4,6 +4,8 @@ import { Fragment, useEffect, useMemo, useState, type MouseEvent, type ReactNode
 import type { Employee, Gap, Schedule, Shift, StoreConfig } from "@/lib/contracts";
 import { dayDate, fmtHours, fmtRange } from "@/lib/workspace/format";
 import { gapHours, gridAxis, paidHours, place, rosterGroups, shiftsByCell } from "@/lib/workspace/grid";
+import { humanizer } from "@/lib/workspace/repair";
+import { describeConstraint } from "@/lib/workspace/words";
 
 type Props = {
   schedule: Schedule;
@@ -26,6 +28,15 @@ export function ScheduleGrid({ schedule, config, colors, onGapClick, onDayClick 
   const [hover, setHover] = useState<Hover>(null);
   const [pinned, setPinned] = useState<{ x: number; y: number; e: Employee; s: Shift } | null>(null);
   const roleName = useMemo(() => new Map(config.roles.map((r) => [r.id, r.name])), [config.roles]);
+  // The engine's "why" lines name people, roles and rules by id; show their names instead.
+  const h = useMemo(
+    () =>
+      humanizer(
+        config,
+        new Map((config.constraints ?? []).map((c) => [c.id, `rule: ${describeConstraint(c, config).replace(/\.$/, "")}`])),
+      ),
+    [config],
+  );
   const shifts = schedule.shifts;
   const gaps = schedule.gaps ?? [];
 
@@ -64,13 +75,13 @@ export function ScheduleGrid({ schedule, config, colors, onGapClick, onDayClick 
           <ul className="space-y-0.5 rounded bg-pine-wash px-2 py-1.5 text-pine-dark">
             {(s.why ?? []).map((w, i) => (
               <li key={i} className={i === 0 ? "font-semibold" : ""}>
-                {w}
+                {h(w)}
               </li>
             ))}
           </ul>
         ) : (
           <div className="font-medium text-pine-dark">
-            {s.why![0]}
+            {h(s.why![0])}
             {s.why!.length > 1 && <span className="font-normal text-muted"> · click for {s.why!.length - 1} more</span>}
           </div>
         ))}

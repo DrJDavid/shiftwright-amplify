@@ -1,32 +1,21 @@
 import "server-only";
 
-import type { FixPlan, LawPack, Schedule, StoreConfig, ValidationReport } from "@/lib/contracts";
-import { engineCallouts, fixJobState, type CalloutPerson, type FixInput, type FixJobView } from "@/lib/workspace/repair";
+import type { LawPack, Schedule, StoreConfig, ValidationReport } from "@/lib/contracts";
+import {
+  daySteps,
+  engineCallouts,
+  fixJobState,
+  type CalloutRow,
+  type FixInput,
+  type FixJobView,
+  type PlanSummary,
+} from "@/lib/workspace/repair";
 import { JobsNotConnected, putRequest, readJob } from "./jobs";
 import { NotConfigured, type SignedIn } from "./session";
 
 // Call-out repair on the server. A fix runs as an S3 job like a week build (the solver Lambda's
 // `fix` op, about 8 s on the engine), recorded in public.callouts so a reload finds it. Reads and
 // writes go out with the caller's own token, so row-level security applies to all of it.
-
-/** A public.callouts row as the Fix tab sees it. */
-export type CalloutRow = {
-  id: string;
-  store_id: string;
-  schedule_id: string | null;
-  day: number;
-  now_minute: number;
-  people: CalloutPerson[];
-  declined_employee_ids: string[];
-  job_id: string;
-  state: "planning" | "planned" | "failed" | "applied";
-  plan: FixPlan | null;
-  error: string | null;
-  applied_schedule_id: string | null;
-  created_at: string;
-  planned_at: string | null;
-  applied_at: string | null;
-};
 
 const COLUMNS =
   "id, store_id, schedule_id, day, now_minute, people, declined_employee_ids, job_id, state, plan, error, applied_schedule_id, created_at, planned_at, applied_at";
@@ -175,6 +164,20 @@ export async function settleCallout(me: SignedIn, row: CalloutRow): Promise<{ ro
     .eq("state", "planning");
   if (error) console.error("settle callout", error);
   return { row: { ...row, ...patch }, job };
+}
+
+/** The day's coverage at each step and the repaired week's wage cost. Null until there's a plan. */
+export async function planSummary(me: SignedIn, config: unknown, row: CalloutRow): Promise<PlanSummary | null> {
+  if (!row.plan) return null;
+  let base: Schedule | null = null;
+  if (row.schedule_id) {
+    const { data, error } = await me.db.from("schedules").select("schedule").eq("id", row.schedule_id).maybeSingle();
+    if (error) console.error("load repaired week", error);
+    base = (data?.schedule as Schedule | undefined) ?? null;
+  }
+  const demand = (config as Partial<StoreConfig> | null)?.demand ?? [];
+  const input: FixInput = { day: row.day, now: row.now_minute, people: row.people };
+  return { day: daySteps({ demand }, base, row.plan, input), wage_before: base?.metrics?.total_wage_cost ?? null };
 }
 
 /** Ask the solver Lambda for something quick (validate, law) and wait for its answer. */

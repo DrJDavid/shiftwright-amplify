@@ -2,8 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  afterCallouts,
   callInList,
   checkFixInput,
+  daySteps,
   dayCoveragePct,
   fixJobState,
   humanizer,
@@ -102,7 +104,7 @@ test("planParts sorts the engine's actions by what they mean", () => {
 });
 
 test("planMoney sums the engine's own action costs, leaving gap penalties out", () => {
-  assert.deepEqual(planMoney(plan, { metrics: { total_wage_cost: 1000 } }), {
+  assert.deepEqual(planMoney(plan, 1000), {
     rightAway: 73.5,
     premiumRightAway: 10,
     wageBefore: 1000,
@@ -131,4 +133,23 @@ test("humanizer swaps ids for names and 24-hour times for 12-hour", () => {
   const h = humanizer(config);
   assert.equal(h("Move e2 from fitting_room to cashier 11:00–18:00."), "Move Ben Ito from Fitting Room to Cashier 11a–6p.");
   assert.equal(h("e1 called out at 06:04"), "Ana Diaz called out at 6:04a");
+});
+
+test("afterCallouts cuts called-out shifts at when they left, keeps everyone else", () => {
+  const input = { day: 5, now: 540, people: [{ employee_id: "e1", from_minute: 600, reason: "" }, { employee_id: "e2", from_minute: 300, reason: "" }] };
+  const left = afterCallouts(schedule.shifts, input);
+  // e1 out from 9a (the earlier of "from" and now); e2's whole shift starts after 5a so it's gone
+  assert.deepEqual(left.map((s) => [s.id, s.end]), [["s1", 540], ["s3", 720]]);
+  assert.deepEqual(left[0].segments, [{ role_id: "cashier", start: 480, end: 540 }]);
+});
+
+test("daySteps reads coverage before, after the call-outs, and with the plan", () => {
+  const input = { day: 5, now: 480, people: [{ employee_id: "e1", from_minute: 480, reason: "" }] };
+  const p = { schedule_if_none_accept: { shifts: [shift("x", "e2", 5, 480, 720)] }, schedule_if_all_accept: { shifts: [shift("x", "e2", 5, 480, 720), shift("y", "e3", 5, 480, 720)] } };
+  assert.deepEqual(daySteps(config, schedule, p, input), { before: 75, afterCallouts: 25, withPlan: 50, ifAllAccept: 100 });
+});
+
+test("humanizer swaps extra ids too (store rules)", () => {
+  const h = humanizer(config, new Map([["c_lod", "rule: leader always on duty"]]));
+  assert.equal(h("Keeps Leader on Duty staffed (c_lod)"), "Keeps Leader on Duty staffed (rule: leader always on duty)");
 });
