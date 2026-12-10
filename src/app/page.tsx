@@ -98,7 +98,6 @@ export default function Home() {
 function Stores({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [stores, setStores] = useState<Store[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [version, setVersion] = useState(0); // bump to reload the list
 
   useEffect(() => {
     let live = true;
@@ -109,27 +108,7 @@ function Stores({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         else setStores(data as Store[]);
       });
     return () => { live = false; };
-  }, [version]);
-
-  async function add(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formEl = e.currentTarget;
-    const name = String(new FormData(formEl).get("name")).trim();
-    if (!name) return;
-    const { error } = await backend().from("stores").insert({ name });
-    if (error) { setError(say(error, "Couldn't add that store. Try again.")); return; }
-    formEl.reset();
-    setVersion((v) => v + 1);
-  }
-
-  // A complete sample store (staff, hours, demand, rules) to try a build with.
-  async function addDemo() {
-    setError(null);
-    const demo = (await import("@/data/demo-store.json")).default;
-    const { error } = await backend().from("stores").insert({ name: demo.store.name, config: demo });
-    if (error) { setError(say(error, "Couldn't add the demo store. Try again.")); return; }
-    setVersion((v) => v + 1);
-  }
+  }, []);
 
   return (
     <section className="flex flex-col gap-4">
@@ -140,7 +119,7 @@ function Stores({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <h2 className="text-xl font-semibold">Your stores</h2>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {stores === null && !error && <p className="text-zinc-500">Loading…</p>}
-      {stores?.length === 0 && <p className="text-zinc-500">No stores yet. Add the one you run.</p>}
+      {stores?.length === 0 && <p className="text-zinc-500">No stores yet. Set up the one you run, or try a sample first.</p>}
       <ul className="flex flex-col gap-2">
         {stores?.map((s) => (
           <li key={s.id}>
@@ -152,14 +131,15 @@ function Stores({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           </li>
         ))}
       </ul>
-      <form onSubmit={add} className="flex gap-2">
-        <input name="name" required maxLength={120} placeholder="Store name, e.g. Store #0417 Austin"
-          className="flex-1 rounded border px-3 py-2" />
-        <button className="rounded bg-zinc-900 px-3 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">Add</button>
-      </form>
-      <button type="button" onClick={addDemo} className="self-start text-sm text-zinc-600 underline">
-        Add the demo store (Austin, TX)
-      </button>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/stores/new/setup"
+          className="rounded bg-zinc-900 px-3 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">
+          Set up my store
+        </Link>
+        <Link href="/stores/new" className="rounded border px-3 py-2 hover:border-zinc-900 dark:hover:border-zinc-100">
+          Try a sample store
+        </Link>
+      </div>
     </section>
   );
 }

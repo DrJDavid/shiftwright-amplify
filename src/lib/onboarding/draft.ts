@@ -3,7 +3,7 @@
 import type { DemandRequirement } from "../contracts";
 import { CONTRACT_VERSION } from "./schema";
 import { nextMonday, slug } from "./parse";
-import type { DraftConfig, DraftMeta } from "./types";
+import type { DraftConfig, DraftMeta, RoleStaffingAnswer } from "./types";
 
 export type Sector = "retail" | "food" | "hospitality" | "other";
 
@@ -55,7 +55,7 @@ export function emptyDraft(today: Date = new Date()): DraftConfig {
   };
 }
 
-export const emptyMeta = (): DraftMeta => ({ review: {}, autoPriority: [] });
+export const emptyMeta = (): DraftMeta => ({ review: {}, autoPriority: [], staffing: {} });
 
 /** An id not already in `taken`: "cashier", "cashier_2", ... */
 export function uniqueId(taken: Iterable<string>, base: string): string {
@@ -80,13 +80,7 @@ export const STAFFING_NOTE = "Staffing step";
 export const isStaffingRow = (d: DemandRequirement, roleId: string) =>
   d.role_id === roleId && d.source === "leader" && d.note === STAFFING_NOTE;
 
-export type RoleStaffing = {
-  /** People needed whenever the store is open, on each of `days`. */
-  base: number;
-  days: number[];
-  /** An optional busier stretch with more people. */
-  peak: { headcount: number; start: number; end: number; days: number[] } | null;
-};
+export type RoleStaffing = RoleStaffingAnswer;
 
 /**
  * Turn the Staffing step's answer for one role into demand rows: `base` people for open hours on

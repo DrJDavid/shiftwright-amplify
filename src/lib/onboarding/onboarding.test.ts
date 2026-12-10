@@ -236,13 +236,13 @@ function cleanStore(): { config: DraftConfig; meta: DraftMeta; problems: string[
   c.store.name = "Store #2104 Round Rock";
   c.store.id = storeIdFor(c.store.name);
   const problems: string[] = [];
-  let meta: DraftMeta = { review: {}, autoPriority: [] };
+  let meta: DraftMeta = { review: {}, autoPriority: [], staffing: {} };
   for (const kind of ["roster", "training", "availability", "forecast"] as ImportKind[]) {
     const r = load(kind, c, read(`clean/${kind}.csv`));
     problems.push(...r.problems);
     const t = autoTag(r.config, meta.review);
     c = t.config;
-    meta = { review: t.review, autoPriority: [...meta.autoPriority, ...r.newRoles] };
+    meta = { ...meta, review: t.review, autoPriority: [...meta.autoPriority, ...r.newRoles] };
   }
   c.budget.weekly_hours_cap = 420;
   return { config: c, meta, problems };

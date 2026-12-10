@@ -56,4 +56,14 @@ export type DraftMeta = {
   review: TagReview;
   /** Roles an import created, priced at the default priority until the leader picks one. */
   autoPriority: string[];
+  /** The Staffing step's last answer per role, to show it again. */
+  staffing: Record<string, RoleStaffingAnswer>;
+};
+
+export type RoleStaffingAnswer = {
+  /** People needed whenever the store is open, on each of `days`. */
+  base: number;
+  days: number[];
+  /** An optional busier stretch with more people. */
+  peak: { headcount: number; start: number; end: number; days: number[] } | null;
 };
