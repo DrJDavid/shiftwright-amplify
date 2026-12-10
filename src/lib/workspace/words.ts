@@ -57,7 +57,7 @@ export function builtSeconds(
 export const GAP_REASON: Record<GapReasonCode, string> = {
   not_trained: "Not trained for it",
   unavailable: "Unavailable then",
-  at_max_hours: "Already at their most hours for the week",
+  at_max_hours: "At an hours limit (weekly hours, shift length or days a week)",
   budget_cap: "Would go over the hours budget",
   law_rule: "Kept off by a labor-law rule",
   minor_rule: "Kept off by a rule for minors",

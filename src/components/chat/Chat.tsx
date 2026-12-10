@@ -3,6 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls, type UIMessage } from "ai";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Markdown } from "./Markdown";
 import { RuleCard, type RuleProposal } from "./RuleCard";
 
 // The store assistant (Claude on Bedrock, POST /api/chat). Server tools read and change the store;
@@ -147,9 +148,11 @@ export function Chat({ storeId, onConfigChanged, onBuildStarted }: ChatProps) {
             >
               {(m.parts as ToolPart[]).map((part, i) => {
                 if (part.type === "text") {
+                  const text = (part as unknown as { text: string }).text;
+                  if (m.role === "assistant") return <Markdown key={i} text={text} />;
                   return (
                     <p key={i} className="whitespace-pre-wrap leading-relaxed">
-                      {(part as unknown as { text: string }).text}
+                      {text}
                     </p>
                   );
                 }

@@ -25,3 +25,16 @@ export const GAP_REASON_WORDS: Record<string, string> = {
   already_assigned: "is working another role that's covered first",
   cheaper_to_leave_gap: "covering it would cost more than leaving it open, given its priority",
 };
+
+/**
+ * One engine gap reason in words. at_max_hours covers four caps (explain.py, case 6); the rule or
+ * law rule the engine attached says which, so word it from that instead of assuming weekly hours.
+ */
+export function gapReasonWords(code: string, ruleKind?: string, hasLawRule?: boolean): string {
+  if (code === "at_max_hours") {
+    if (ruleKind === "max_shift_length") return "would make their shift that day longer than the shift-length rule allows";
+    if (ruleKind === "max_days_per_week") return "already works the most days a week the rule allows";
+    if (hasLawRule) return "would go past an overtime or labor-law hours limit";
+  }
+  return GAP_REASON_WORDS[code] ?? code;
+}

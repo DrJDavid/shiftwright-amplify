@@ -4,7 +4,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import type { SignedIn } from "@/lib/server/session";
 import { putRequest, readJob } from "@/lib/server/jobs";
-import { DAYS, GAP_REASON_WORDS, span } from "./format";
+import { DAYS, gapReasonWords, span } from "./format";
 import { levelOf, RULE_KINDS, STRENGTHS, LEVELS } from "./rules";
 import { findPerson, findRole, latestSchedule, loadStore, saveConfig, type Config } from "./store";
 
@@ -165,12 +165,15 @@ export function storeTools(me: SignedIn, storeId: string) {
           gaps: gaps.slice(0, 4).map((g: Config) => ({
             time: span(g.start, g.end),
             missing_people: g.missing_headcount,
-            why: (g.reasons ?? []).map((why: Config) => ({
-              person: personName(config, why.employee_id),
-              reason: GAP_REASON_WORDS[why.code] ?? why.code,
-              rule: why.constraint_id ? rules.find((c) => c.id === why.constraint_id)?.note || why.constraint_id : undefined,
-              law_rule_id: why.law_rule_id ?? undefined,
-            })),
+            why: (g.reasons ?? []).map((why: Config) => {
+              const rule = why.constraint_id ? rules.find((c) => c.id === why.constraint_id) : undefined;
+              return {
+                person: personName(config, why.employee_id),
+                reason: gapReasonWords(why.code, rule?.kind, Boolean(why.law_rule_id)),
+                rule: why.constraint_id ? rule?.note || why.constraint_id : undefined,
+                law_rule_id: why.law_rule_id ?? undefined,
+              };
+            }),
           })),
         };
       },
