@@ -219,7 +219,7 @@ function Footer({
               type="button"
               disabled
               aria-describedby="send-offers-note"
-              className="rounded-md border border-rule px-4 py-2 text-sm font-semibold text-muted"
+              className="cursor-not-allowed rounded-md border border-dashed border-rule px-4 py-2 text-sm font-semibold text-muted"
             >
               Send offers{open.length ? ` to ${open.length}` : ""}
             </button>
