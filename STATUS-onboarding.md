@@ -31,9 +31,21 @@ Porting the hackathon's new-store flow (`~/Development/shiftwright`: `NewWorkpla
 - Engine check: the config built from the example CSVs passes `StoreConfig.model_validate` and a local
   20 s solve (`shiftwright_solver.jobs.run`): feasible, 62 shifts, 100% coverage, validator passed.
 
-## In progress
+- UI (`src/components/onboarding/`): home page now offers "Set up my store" and "Try a sample store".
+  `/stores/new` copies a sample (POST `{sample}`) and opens it. `/stores/new/setup` is a step rail
+  (Store basics, Import your files, Roles, Team and training, Hours budget, Trucks and events, Staffing,
+  Availability, Create) with the readiness meter beside it; each import shows the column mapping to
+  confirm, then problems in plain words; auto equipment tags get Keep/Remove on the Roles step.
+- Checks: `npx tsc --noEmit`, `npx eslint src`, `npm test` (29), `npm run build` all pass.
+- Dev server against the preview backend (`.env.local`, gitignored, from `aws amplifygen3 deployment get`):
+  `/stores/new` and the setup sign-in gate render; `POST /api/stores` and `/api/onboarding/law` answer 401
+  when signed out.
 
-- UI: `/stores/new` (samples or set up), `/stores/new/setup` (cards + readiness meter), home page links.
+## Not verified
+
+- Signed-in click-through (creating a sample store and an imported store in the browser, and the law
+  lookup through the solver Lambda). Signing in sends the test user's password to the hosted backend,
+  which the agent's safety rules don't let it type; David can do it in a minute (steps in the report).
 
 ## Decisions
 
